@@ -147,7 +147,7 @@ export abstract class Strategy implements RouteHandlerObject {
         throw error;
       }
       if (process.env.NODE_ENV !== "production") {
-        throw logger.log(
+        logger.log(
           `While responding to '${getFriendlyURL(request.url)}', an ${
             error instanceof Error ? error.toString() : ""
           } error occurred. Using a fallback response provided by a handlerDidError plugin.`,
