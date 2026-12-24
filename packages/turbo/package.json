@@ -79,7 +79,7 @@
     "@swc/core": "1.16.13",
     "browserslist": "4.29.3",
     "kolorist": "1.8.0",
-    "semver": "7.8.5",
+    "semver": "~7.8.6",
     "serwist": "workspace:*",
     "zod": "~4.6.7"
   },
