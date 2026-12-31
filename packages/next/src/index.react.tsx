@@ -1,6 +1,6 @@
 "use client";
 import { Serwist } from "@serwist/window";
-import { isCurrentPageOutOfScope } from "@serwist/window/internal";
+import { isCurrentPageOutOfScope, setupNavigationCaching } from "@serwist/window/internal";
 import { type JSX, type ReactNode, useEffect, useState } from "react";
 import { SerwistContext, useSerwist } from "./lib/context.js";
 
@@ -46,38 +46,7 @@ export function SerwistProvider({
     }
     return window.serwist ?? null;
   });
-  useEffect(() => {
-    const cacheUrls = async (url?: string | URL | null | undefined) => {
-      if (!window.navigator.onLine || !url) {
-        return;
-      }
-      serwist?.messageSW({
-        type: "CACHE_URLS",
-        payload: { urlsToCache: [url] },
-      });
-    };
-    const cacheCurrentPathname = () => cacheUrls(window.location.pathname);
-    const pushState = history.pushState;
-    const replaceState = history.replaceState;
-
-    if (cacheOnNavigation) {
-      history.pushState = (...args) => {
-        pushState.apply(history, args);
-        cacheUrls(args[2]);
-      };
-      history.replaceState = (...args) => {
-        replaceState.apply(history, args);
-        cacheUrls(args[2]);
-      };
-      window.addEventListener("online", cacheCurrentPathname);
-    }
-
-    return () => {
-      history.pushState = pushState;
-      history.replaceState = replaceState;
-      window.removeEventListener("online", cacheCurrentPathname);
-    };
-  }, [serwist?.messageSW, cacheOnNavigation]);
+  useEffect(() => setupNavigationCaching(serwist, cacheOnNavigation), [serwist, cacheOnNavigation]);
   useEffect(() => {
     const reload = () => location.reload();
     if (reloadOnOnline) {
